@@ -1,0 +1,8 @@
+1) Ativar plan mode
+"ativar plan mode. quero construir um site simples que recomende qual companhia aérea e aeroporto de conexão pegar pra tal rota."
+2) Regras
+Claude.md
+3) Pedir janela de contexto.
+/compact e /clear
+4) Comparação
+/diff

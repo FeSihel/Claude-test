@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Companhias e conexões aéreas</title>
+<meta name="claude:search" content="Página simples para descobrir quais companhias aéreas pegar entre dois aeroportos do Brasil e onde fazer conexão quando não há voo direto. Você digita o código dos dois aeroportos e clica em pesquisar. Visual limpo e minimalista; os dados são de demonstração. Também chamado de buscador de conexões ou planejador de escalas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--surface:#fff;--ink:#14213d;--muted:#5b6780;--line:#dbe2ee;--accent:#1d5fd6;--accent-ink:#fff;--ok:#12805c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--surface:#171f31;--ink:#e8edf7;--muted:#9aa6bf;--line:#2a3550;--accent:#6aa0ff;--accent-ink:#0f1624;--ok:#4cc79a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--surface:#171f31;--ink:#e8edf7;--muted:#9aa6bf;--line:#2a3550;--accent:#6aa0ff;--accent-ink:#0f1624;--ok:#4cc79a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:34rem;margin:0 auto;padding:12vh 1.25rem 3rem}
+h1{font-size:1.6rem;line-height:1.2;font-weight:700;margin:0 0 .4rem;letter-spacing:-.01em}
+.sub{margin:0 0 1.75rem;color:var(--muted)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.3rem}
+input{width:100%;font:inherit;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:.7rem .8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--surface);color:var(--ink)}
+input::placeholder{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+button{grid-column:1/-1;font:inherit;font-weight:700;padding:.8rem 1rem;border:0;border-radius:.6rem;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button:hover{filter:brightness(1.08)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#out{margin-top:1.75rem}
+.msg{color:var(--muted)}
+.title{font-weight:700;margin:0 0 .75rem}
+.opt{background:var(--surface);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin:0 0 .6rem}
+.opt b{display:block}
+.opt span{color:var(--muted);font-size:.9rem}
+.tag{color:var(--ok);font-weight:600}
+.note{margin-top:2.5rem;font-size:.8rem;color:var(--muted)}
+@media (max-width:26rem){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Qual companhia pegar?</h1>
+  <p class="sub">Digite os dois aeroportos e veja o voo direto ou onde fazer conexão.</p>
+  <form id="f" autocomplete="off">
+    <div><label for="o">Embarque</label><input id="o" list="ap" maxlength="3" placeholder="ex.: FLN" required></div>
+    <div><label for="d">Desembarque</label><input id="d" list="ap" maxlength="3" placeholder="ex.: FOR" required></div>
+    <button type="submit">Pesquisar</button>
+  </form>
+  <datalist id="ap"></datalist>
+  <section id="out" aria-live="polite"></section>
+  <p class="note">Dados de demonstração, que podem estar desatualizados. Confirme rotas e horários com a companhia.</p>
+</main>
+<script>
+const AP={GRU:"São Paulo/Guarulhos",CGH:"São Paulo/Congonhas",VCP:"Campinas/Viracopos",GIG:"Rio de Janeiro/Galeão",SDU:"Rio de Janeiro/Santos Dumont",BSB:"Brasília",CNF:"Belo Horizonte/Confins",SSA:"Salvador",REC:"Recife",FOR:"Fortaleza",POA:"Porto Alegre",CWB:"Curitiba",FLN:"Florianópolis"};
+const L="LATAM",G="GOL",A="Azul";
+const R=[["GRU","GIG",[L,G]],["GRU","BSB",[L,G]],["GRU","CNF",[L,G]],["GRU","SSA",[L,G]],["GRU","REC",[L,G]],["GRU","FOR",[L,G]],["GRU","POA",[L,G]],["GRU","CWB",[L,G]],["GRU","FLN",[L,G]],
+["CGH","SDU",[L,G]],["CGH","BSB",[L,G]],["CGH","POA",[G]],
+["VCP","REC",[A]],["VCP","SSA",[A]],["VCP","FOR",[A]],["VCP","POA",[A]],["VCP","CNF",[A]],["VCP","BSB",[A]],["VCP","CWB",[A]],["VCP","FLN",[A]],["VCP","GIG",[A]],
+["BSB","GIG",[L,G]],["BSB","SSA",[L,G,A]],["BSB","REC",[L,G]],["BSB","FOR",[L,G]],["BSB","CNF",[G,A]],["BSB","POA",[G]],["BSB","CWB",[G]],
+["GIG","SSA",[G]],["GIG","REC",[G]],["GIG","FOR",[G]],["GIG","POA",[G]],["GIG","FLN",[G]],
+["CNF","SSA",[A]],["CNF","REC",[A]],["CNF","FOR",[A]],["SSA","REC",[A]]];
+const HUB={GRU:5,BSB:4,VCP:4,CNF:3,GIG:3,SSA:2,REC:2};
+const direct=(a,b)=>{const r=R.find(x=>(x[0]==a&&x[1]==b)||(x[0]==b&&x[1]==a));return r?r[2]:null};
+const name=c=>`${AP[c]} (${c})`;
+const dl=document.getElementById("ap");
+Object.keys(AP).forEach(c=>{const o=document.createElement("option");o.value=c;o.label=AP[c];dl.appendChild(o)});
+function opts(a,b){
+  const res=[];
+  for(const h of Object.keys(AP)){
+    if(h==a||h==b)continue;
+    const x=direct(a,h),y=direct(h,b);
+    if(!x||!y)continue;
+    const same=x.filter(c=>y.includes(c));
+    res.push({h,x,y,same,score:(same.length?10:0)+(HUB[h]||0)});
+  }
+  return res.sort((p,q)=>q.score-p.score).slice(0,3);
+}
+function show(html){document.getElementById("out").innerHTML=html}
+document.getElementById("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const a=document.getElementById("o").value.trim().toUpperCase();
+  const b=document.getElementById("d").value.trim().toUpperCase();
+  if(!AP[a]||!AP[b]){show(`<p class="msg">Não reconheci ${!AP[a]?a:b}. Escolha um aeroporto da lista: ${Object.keys(AP).join(", ")}.</p>`);return}
+  if(a==b){show(`<p class="msg">Embarque e desembarque são o mesmo aeroporto. Escolha destinos diferentes.</p>`);return}
+  const d=direct(a,b);
+  if(d){show(`<p class="title">Voo direto: ${name(a)} → ${name(b)}</p><div class="opt"><b>${d.join(", ")}</b><span>Sem conexão.</span></div>`);return}
+  const o=opts(a,b);
+  if(!o.length){show(`<p class="msg">Não encontrei rota com uma conexão entre ${a} e ${b} nos dados de exemplo.</p>`);return}
+  show(`<p class="title">Sem voo direto. Faça conexão em:</p>`+o.map(r=>r.same.length
+    ?`<div class="opt"><b>${name(r.h)}</b><span><span class="tag">${r.same.join(" ou ")}</span> nos dois trechos (bilhete único).</span></div>`
+    :`<div class="opt"><b>${name(r.h)}</b><span>${r.x.join("/")} até lá e ${r.y.join("/")} depois (companhias diferentes, bilhetes separados).</span></div>`).join(""));
+});
+</script>
+</body>
+</html>
